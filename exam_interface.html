@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পরীক্ষার ইন্টারফেস - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS for Exam Interface specifically */
+        .exam-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 40px auto;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        /* বাম দিকের প্রশ্ন এবং অপশন এরিয়া */
+        .question-panel {
+            flex: 3;
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .q-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+
+        /* MCQ অপশন স্টাইল */
+        .option-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            background-color: #282828;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background-color: #333;
+        }
+
+        /* সিলেক্টেড অপশন */
+        .option-item.selected {
+            background-color: #384238; /* হালকা সবুজ ব্যাকগ্রাউন্ড */
+            border-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .option-radio {
+            margin-right: 15px;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        /* নেভিগেশন বাটন */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.3s;
+        }
+
+        .prev-btn {
+            background-color: #555;
+            color: var(--text-color);
+        }
+        
+        /* ডান দিকের সারাংশ প্যানেল */
+        .summary-panel {
+            flex: 1;
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            height: fit-content;
+            position: sticky;
+            top: 40px;
+        }
+
+        .timer-box {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #333;
+            border-radius: 8px;
+        }
+
+        .timer-box h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .timer-box .time {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .question-status-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .status-box {
+            background-color: #333;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .status-box.answered {
+            background-color: var(--primary-color); /* উত্তর দেওয়া হয়েছে */
+            color: var(--background-color);
+        }
+
+        .status-box.current {
+            border: 3px solid #ffc107; /* বর্তমানে দেখা হচ্ছে */
+        }
+        
+        .finish-btn {
+            background-color: #ff5757;
+            color: var(--text-color);
+        }
+
+        .finish-btn:hover {
+             background-color: #e55050;
+        }
+        
+        /* গ্লোবাল স্টাইলের জন্য style.css লোড হচ্ছে */
+        .primary-btn {
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+        }
+        .primary-btn:hover {
+            background-color: #5cb85c;
+            transform: translateY(-2px);
+        }
+        
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">AI কুইজ পরীক্ষা চলছে</div>
+        <div class="user-profile">কুইজ: ভারতীয় ইতিহাস - মাঝারি</div>
+    </header>
+
+    <main class="exam-container">
+        
+        <section class="question-panel">
+            <div class="question-header">
+                <div class="q-number">প্রশ্ন: <span id="currentQuestionNumber">৫</span> / <span id="totalQuestions">১০</span></div>
+                <div class="q-mark">পয়েন্ট: ২.৫</div>
+            </div>
+
+            <h2 class="question-text">
+                কে 'স্বরাজ আমার জন্মগত অধিকার' স্লোগানটি দিয়েছিলেন?
+            </h2>
+
+            <form class="option-list" id="mcqForm">
+                <label class="option-item selected">
+                    <input type="radio" name="answer" value="a" class="option-radio" checked>
+                    বাল গঙ্গাধর তিলক
+                </label>
+                
+                <label class="option-item">
+                    <input type="radio" name="answer" value="b" class="option-radio">
+                    মহাত্মা গান্ধী
+                </label>
+                
+                <label class="option-item">
+                    <input type="radio" name="answer" value="c" class="option-radio">
+                    জওহরলাল নেহেরু
+                </label>
+                
+                <label class="option-item">
+                    <input type="radio" name="answer" value="d" class="option-radio">
+                    সর্দার বল্লভ ভাই প্যাটেল
+                </label>
+            </form>
+            
+            <div class="navigation-buttons">
+                <button id="prevBtn" class="nav-btn prev-btn">পূর্ববর্তী প্রশ্ন</button>
+                <button id="nextBtn" class="nav-btn primary-btn">পরবর্তী প্রশ্ন</button>
+            </div>
+            
+        </section>
+
+        <aside class="summary-panel">
+            <div class="timer-box">
+                <h3>বাকি সময়</h3>
+                <div class="time" id="quizTimer">০০:২৩:৪৭</div>
+            </div>
+
+            <h4>প্রশ্নের স্থিতি</h4>
+            <div class="question-status-grid">
+                <div class="status-box answered">১</div>
+                <div class="status-box answered">২</div>
+                <div class="status-box">৩</div>
+                <div class="status-box">৪</div>
+                <div class="status-box current">৫</div>
+                <div class="status-box">৬</div>
+                <div class="status-box">৭</div>
+                <div class="status-box">৮</div>
+                <div class="status-box">৯</div>
+                <div class="status-box">১০</div>
+            </div>
+
+            <button id="finishQuizBtn" class="btn finish-btn">পরীক্ষা শেষ করুন ও জমা দিন</button>
+        </aside>
+
+    </main>
+    
+    <script>
+        // অপশন ক্লিক লজিক
+        document.getElementById('mcqForm').addEventListener('change', function(e) {
+            // সমস্ত অপশন থেকে 'selected' ক্লাস সরান
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            // বর্তমানে নির্বাচিত অপশনে 'selected' ক্লাস যুক্ত করুন
+            if (e.target.type === 'radio') {
+                e.target.closest('.option-item').classList.add('selected');
+            }
+        });
+        
+        // ডামি টাইমার লজিক (আপনাকে ব্যাকএন্ডে এটি বাস্তবায়ন করতে হবে)
+        let timeInSeconds = (25 * 60) + 47; // 25 মিনিট 47 সেকেন্ড
+        const timerDisplay = document.getElementById('quizTimer');
+
+        function updateTimer() {
+            const minutes = Math.floor(timeInSeconds / 60);
+            const seconds = timeInSeconds % 60;
+            const hours = Math.floor(minutes / 60);
+            const displayMinutes = minutes % 60;
+
+            timerDisplay.textContent = 
+                String(hours).padStart(2, '0') + ":" + 
+                String(displayMinutes).padStart(2, '0') + ":" + 
+                String(seconds).padStart(2, '0');
+
+            if (timeInSeconds <= 0) {
+                clearInterval(timerInterval);
+                alert("সময় শেষ! পরীক্ষা স্বয়ংক্রিয়ভাবে জমা দেওয়া হলো।");
+                window.location.href = 'results_feedback.html';
+                return;
+            }
+            timeInSeconds--;
+        }
+
+        const timerInterval = setInterval(updateTimer, 1000);
+        updateTimer(); // শুরুতেই ডিসপ্লে আপডেট করার জন্য কল করা হলো
+        
+        // পরীক্ষা শেষ করার লজিক (অটো ক্লিক)
+        document.getElementById('finishQuizBtn').addEventListener('click', function() {
+            if (confirm("আপনি কি নিশ্চিত যে পরীক্ষা শেষ করতে চান এবং জমা দিতে চান?")) {
+                clearInterval(timerInterval);
+                // ফলাফল পেজে নেভিগেট করা
+                window.location.href = 'results_feedback.html'; 
+            }
+        });
+        
+        // নেভিগেশন লজিক (এটি ডামি, রিয়েল অ্যাপে প্রশ্ন লোড করবে)
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            // এখানে পরবর্তী প্রশ্ন লোড করার লজিক এবং স্থিতি আপডেট হবে
+            alert("পরবর্তী প্রশ্ন লোড করা হচ্ছে...");
+        });
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            // এখানে পূর্ববর্তী প্রশ্ন লোড করার লজিক
+            alert("পূর্ববর্তী প্রশ্ন লোড করা হচ্ছে...");
+        });
+        
+    </script>
+</body>
+</html>

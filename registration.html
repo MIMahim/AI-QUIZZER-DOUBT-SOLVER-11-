@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রেজিস্ট্রেশন - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS for Registration, reusing styles from login.html */
+        /* If style.css is properly linked, only minor adjustments needed */
+        .login-box {
+            max-width: 450px; /* রেজিস্ট্রেশন পেজ কিছুটা বড় হতে পারে */
+        }
+    </style>
+</head>
+<body>
+    <div class="reg">
+         <header class="header">
+       <img src="doubt_zero.png" alt="Logo" style=" height: 80px; width:auto;  vertical-align: middle;">
+        <nav class="nav">
+            <a href="index.html" class="active" >হোম</a>
+            <a href="#features">ফিচারসমূহ</a>
+            <a href="login.html" class="btn primary-btn" style="padding: 8px 20px; color: #000;">প্রবেশ করুন</a>
+        </nav>
+    </header>
+    <div class="login-container">
+        <div class="login-box">
+            <h1 class="title">AI কুইজার ও সন্দেহ সমাধান</h1>
+            <h2 class="subtitle">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+
+            <form id="registrationForm">
+                <div class="input-group">
+                    <label for="name">নাম</label>
+                    <input type="text" id="name" name="name" required placeholder="আপনার পুরো নাম লিখুন">
+                </div>
+                <div class="input-group">
+                    <label for="email">ইমেইল</label>
+                    <input type="email" id="email" name="email" required placeholder="আপনার ইমেইল লিখুন">
+                </div>
+                <div class="input-group">
+                    <label for="password">পাসওয়ার্ড</label>
+                    <input type="password" id="password" name="password" required placeholder="৬ বা তার বেশি অক্ষর">
+                </div>
+                <div class="input-group">
+                    <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="পাসওয়ার্ডটি আবার লিখুন">
+                </div>
+
+                <button type="submit" class="btn primary-btn">রেজিস্টার করুন</button>
+            </form>
+
+            <p class="switch-link">
+                ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="login.html">**প্রবেশ করুন**</a>
+            </p>
+        </div>
+    </div>
+
+    </div>
+    
+   
+    
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="auth.js"></script>
+    
+</body>
+</html>

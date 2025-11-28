@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Use Inter as the default font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple CSS loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #3498db; /* Blue */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Hide elements by default */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full mx-auto">
+        
+        <div id="setup-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg transition-all">
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">AI Quiz Generator</h1>
+            <p class="text-center text-gray-600 mb-8">Enter a topic, number of questions, and difficulty, and let AI do the rest!</p>
+            
+            <form id="quiz-setup-form" class="space-y-6">
+                <div>
+                    <label for="topic-input" class="block text-sm font-medium text-gray-700 mb-2">Topic</label>
+                    <input type="text" id="topic-input" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 'The Solar System' or 'JavaScript Basics'">
+                </div>
+                
+                <div>
+                    <label for="num-questions-input" class="block text-sm font-medium text-gray-700 mb-2">Number of Questions</label>
+                    <input type="number" id="num-questions-input" min="1" max="10" value="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 5">
+                </div>
+                
+                <div>
+                    <label for="difficulty-input" class="block text-sm font-medium text-gray-700 mb-2">Difficulty</label>
+                    <select id="difficulty-input" class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                <button type="submit" id="generate-btn" class="w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2">
+                    <span>Generate Quiz</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="loading-container" class="hidden text-center p-8">
+            <div class="loader"></div>
+            <p class="text-gray-600 font-medium">Generating your quiz... This may take a moment.</p>
+        </div>
+
+        <div id="quiz-container" class="hidden bg-white p-6 sm:p-8 rounded-xl shadow-lg transition-all">
+            <h2 id="quiz-title" class="text-2xl font-bold text-center text-gray-800 mb-6"></h2>
+            <form id="quiz-form" class="space-y-8"></form>
+            <button type="submit" form="quiz-form" id="submit-btn" class="w-full mt-8 bg-green-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all">
+                Submit Answers
+            </button>
+        </div>
+
+        <div id="results-container" class="hidden bg-white p-6 sm:p-8 rounded-xl shadow-lg transition-all">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Quiz Results</h2>
+            <p id="score-text" class="text-xl text-center font-medium text-gray-700 mb-8"></p>
+            
+            <div id="results-details" class="space-y-6">
+                </div>
+            
+            <button id="reset-btn" class="w-full mt-8 bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all">
+                Try Another Quiz
+            </button>
+
+            <button onclick="location.href='dashboard.html'" class="w-full mt-4 bg-gray-500 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-all">
+                ড্যাশবোর্ডে ফিরে যান
+            </button>
+        </div>
+
+        <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mt-6" role="alert">
+            <strong class="font-bold">Error:</strong>
+            <span class="block sm:inline" id="error-text"></span>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // --- DOM Elements ---
+        const setupContainer = document.getElementById('setup-container');
+        const quizSetupForm = document.getElementById('quiz-setup-form');
+        const topicInput = document.getElementById('topic-input');
+        const numQuestionsInput = document.getElementById('num-questions-input');
+        const difficultyInput = document.getElementById('difficulty-input'); // <-- NEW
+        const generateBtn = document.getElementById('generate-btn');
+        
+        const loadingContainer = document.getElementById('loading-container');
+        const quizContainer = document.getElementById('quiz-container');
+        const quizTitle = document.getElementById('quiz-title');
+        const quizForm = document.getElementById('quiz-form');
+        
+        const resultsContainer = document.getElementById('results-container');
+        const scoreText = document.getElementById('score-text');
+        const resultsDetails = document.getElementById('results-details');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        // --- Global State ---
+        let quizData = [];
+        let userAnswers = [];
+        
+        // --- Gemini API Configuration ---
+        // NOTE: In a real-world app, the API key should not be exposed client-side.
+        // For this environment, we leave it as an empty string.
+        const apiKey = "AIzaSyCq3p1zN9-KLp7uGIrZhABMX4IBlKdpQlw"; // IMPORTANT: Replace with your actual key for testing
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        // --- Event Listeners ---
+        quizSetupForm.addEventListener('submit', handleQuizSetup);
+        quizForm.addEventListener('submit', handleQuizSubmit);
+        resetBtn.addEventListener('click', resetQuiz);
+
+        /**
+         * Handles the quiz setup form submission.
+         * Triggers API call to fetch quiz data.
+         */
+        async function handleQuizSetup(e) {
+            e.preventDefault();
+            const topic = topicInput.value;
+            const numQuestions = numQuestionsInput.value;
+            const difficulty = difficultyInput.value; // <-- NEW
+
+            if (!topic || numQuestions < 1) {
+                showError("Please provide a valid topic and number of questions.");
+                return;
+            }
+
+            toggleLoading(true);
+            hideError();
+
+            try {
+                // *** UPDATED: Pass difficulty to the fetch function ***
+                const data = await fetchQuizData(topic, numQuestions, difficulty); 
+                
+                if (!data || data.length === 0) {
+                    throw new Error("API returned no quiz data. Try a different topic.");
+                }
+                
+                quizData = data;
+                displayQuiz(topic, difficulty); // Pass difficulty to display
+                setupContainer.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+
+            } catch (err) {
+                console.error(err);
+                showError(`Failed to generate quiz: ${err.message}`);
+                setupContainer.classList.remove('hidden');
+            } finally {
+                toggleLoading(false);
+            }
+        }
+
+        /**
+         * Fetches quiz data from the Gemini API with retry logic.
+         * *** UPDATED: Now accepts 'difficulty' and includes it in the prompt ***
+         */
+        async function fetchQuizData(topic, numQuestions, difficulty, retries = 3, delay = 1000) {
+            // *** UPDATED: System prompt now mentions difficulty ***
+            const systemPrompt = "You are a helpful quiz generation assistant. You will generate a specified number of multiple-choice questions on a given topic and at a specified difficulty. Each question must have four options and you must clearly indicate the single correct answer by matching it exactly in the 'correctAnswer' field. Respond ONLY with the requested JSON structure.";
+            
+            // *** UPDATED: User query now includes difficulty ***
+            const userQuery = `Generate ${numQuestions} ${difficulty} multiple-choice questions about '${topic}'.`;
+
+            // Define the JSON schema for the expected response
+            const jsonSchema = {
+                type: "OBJECT",
+                properties: {
+                    quiz: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                question: { type: "STRING" },
+                                options: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" },
+                                    minItems: 4,
+                                    maxItems: 4
+                                },
+                                correctAnswer: { type: "STRING" }
+                            },
+                            required: ["question", "options", "correctAnswer"]
+                        }
+                    }
+                },
+                required: ["quiz"]
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: jsonSchema
+                }
+            };
+
+            // API Call with Exponential Backoff
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        throw new Error(`API Error: ${response.status} ${response.statusText}. Body: ${errorBody}`);
+                    }
+
+                    const result = await response.json();
+
+                    if (!result.candidates || !result.candidates[0].content || !result.candidates[0].content.parts[0].text) {
+                         // Check for block reason
+                        if (result.candidates && result.candidates[0].finishReason !== "STOP") {
+                            throw new Error(`API request was blocked. Reason: ${result.candidates[0].finishReason}`);
+                        }
+                        throw new Error("Invalid response structure from API.");
+                    }
+                    
+                    const jsonText = result.candidates[0].content.parts[0].text;
+                    const data = JSON.parse(jsonText);
+                    
+                    // Validate that the correct answer is one of the options
+                    if (data.quiz) {
+                        for (const item of data.quiz) {
+                            if (!item.options.includes(item.correctAnswer)) {
+                                console.warn("Found a question where correctAnswer wasn't in options:", item);
+                                // This could be stricter, e.g., filter it out or throw an error
+                            }
+                        }
+                    }
+
+                    return data.quiz; // Success
+
+                } catch (err) {
+                    console.error(`Attempt ${i+1} failed. Retrying in ${delay}ms...`, err);
+                    if (i === retries - 1) throw err; // Re-throw last error
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+        }
+
+        /**
+         * Renders the quiz questions and options on the page.
+         * *** UPDATED: Shows difficulty in the title ***
+         */
+        function displayQuiz(topic, difficulty) {
+            // Capitalize first letter of difficulty
+            const formattedDifficulty = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            quizTitle.textContent = `${formattedDifficulty} Quiz on: ${topic}`;
+            quizForm.innerHTML = ''; // Clear previous quiz
+
+            quizData.forEach((item, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'border-b border-gray-200 pb-6';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'text-lg font-semibold text-gray-800 mb-4';
+                questionText.textContent = `${index + 1}. ${item.question}`;
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'space-y-3';
+                
+                // Shuffle options to make it less predictable
+                const shuffledOptions = [...item.options].sort(() => Math.random() - 0.5);
+
+                shuffledOptions.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer transition-all';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `question-${index}`;
+                    input.value = option;
+                    input.required = true;
+                    input.className = 'form-radio h-5 w-5 text-blue-600 focus:ring-blue-500';
+                    
+                    const span = document.createElement('span');
+                    span.textContent = option;
+                    span.className = 'text-gray-700';
+                    
+                    label.appendChild(input);
+                    label.appendChild(span);
+                    optionsContainer.appendChild(label);
+                });
+                
+                questionElement.appendChild(questionText);
+                questionElement.appendChild(optionsContainer);
+                quizForm.appendChild(questionElement);
+            });
+        }
+
+        /**
+         * Handles the quiz submission, calculates score, and shows results.
+         */
+        function handleQuizSubmit(e) {
+            e.preventDefault();
+            
+            userAnswers = [];
+            let correctCount = 0;
+            
+            quizData.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                const userAnswer = selected ? selected.value : null;
+                userAnswers.push(userAnswer);
+                
+                if (userAnswer === item.correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            showResults(correctCount);
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top to see results
+        }
+
+        /**
+         * Renders the results page with detailed feedback.
+         */
+        function showResults(correctCount) {
+            scoreText.textContent = `You got ${correctCount} out of ${quizData.length} correct!`;
+            resultsDetails.innerHTML = ''; // Clear previous results
+
+            quizData.forEach((item, index) => {
+                const userAnswer = userAnswers[index];
+                
+                const resultElement = document.createElement('div');
+                resultElement.className = 'border border-gray-200 rounded-lg p-4';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'text-md font-semibold text-gray-800 mb-3';
+                questionText.textContent = `${index + 1}. ${item.question}`;
+                resultElement.appendChild(questionText);
+                
+                const optionsList = document.createElement('ul');
+                optionsList.className = 'space-y-2';
+                
+                item.options.forEach(option => {
+                    const optionItem = document.createElement('li');
+                    optionItem.textContent = option;
+                    optionItem.className = 'p-2 rounded-md';
+
+                    const isCorrectAnswer = option === item.correctAnswer;
+                    const isUserChoice = option === userAnswer;
+
+                    if (isCorrectAnswer) {
+                        // This is the correct answer
+                        optionItem.classList.add('bg-green-100', 'text-green-800', 'font-bold');
+                        optionItem.textContent += ' (Correct Answer)';
+                    } else if (isUserChoice && !isCorrectAnswer) {
+                        // User chose this, but it's wrong
+                        optionItem.classList.add('bg-red-100', 'text-red-800', 'line-through');
+                        optionItem.textContent += ' (Your Answer)';
+                    } else {
+                        // Just a regular wrong option
+                        optionItem.classList.add('text-gray-600');
+                    }
+                    
+                    optionsList.appendChild(optionItem);
+                });
+                
+                resultElement.appendChild(optionsList);
+                resultsDetails.appendChild(resultElement);
+            });
+        }
+
+        /**
+         * Resets the UI to the initial setup screen.
+         */
+        function resetQuiz() {
+            resultsContainer.classList.add('hidden');
+            setupContainer.classList.remove('hidden');
+            
+            // Clear forms and state
+            quizForm.innerHTML = '';
+            resultsDetails.innerHTML = '';
+            quizSetupForm.reset(); // This will reset topic, number, and difficulty
+            quizData = [];
+            userAnswers = [];
+            hideError();
+        }
+
+        /**
+         * Toggles the loading state.
+         */
+        function toggleLoading(isLoading) {
+            if (isLoading) {
+                loadingContainer.classList.remove('hidden');
+                setupContainer.classList.add('hidden'); // Hide setup form when loading
+                generateBtn.disabled = true;
+                generateBtn.querySelector('span').textContent = 'Generating...';
+            } else {
+                loadingContainer.classList.add('hidden');
+                generateBtn.disabled = false;
+                generateBtn.querySelector('span').textContent = 'Generate Quiz';
+            }
+        }
+
+        /**
+         * Shows an error message.
+         */
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        /**
+         * Hides the error message.
+         */
+        function hideError() {
+            errorMessage.classList.add('hidden');
+            errorText.textContent = '';
+        }
+    </script>
+</body>
+</html>

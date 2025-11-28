@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI চ্যাট সহকারী - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS for Doubt Solving Chat specifically */
+        .header {
+            background-color: var(--card-color);
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo { font-size: 1.4em; color: var(--primary-color); font-weight: bold; }
+
+        .chat-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* চ্যাট বক্স এরিয়া */
+        .chat-box {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            height: 70vh; /* চ্যাট উইন্ডোর উচ্চতা */
+            min-height: 500px;
+        }
+
+        /* মেসেজ ডিসপ্লে এরিয়া */
+        .message-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* মেসেজ স্টাইল */
+        .message {
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
+        .user-message {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            align-self: flex-end; /* ডান দিকে */
+            margin-left: auto;
+        }
+
+        .ai-message {
+            background-color: #333;
+            color: var(--text-color);
+            align-self: flex-start; /* বাম দিকে */
+            margin-right: auto;
+            border-left: 3px solid #00bfff; /* AI এর জন্য নীল বর্ডার */
+        }
+        
+        .ai-message h5 {
+            color: #00bfff;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        /* ইনপুট এরিয়া */
+        .input-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area textarea {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            resize: none;
+            max-height: 100px;
+        }
+        
+        .send-btn {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .send-btn:hover {
+            background-color: #5cb85c;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">💬 AI সন্দেহ সমাধান চ্যাট সহকারী</div>
+        <nav class="nav">
+            <a href="dashboard.html">ড্যাশবোর্ড</a>
+            <a href="quiz_generation.html">কুইজ তৈরি</a>
+            <a href="doubt_solving_chat.html" class="active">AI সহকারী</a>
+        </nav>
+    </header>
+
+    <main class="chat-container">
+        <div class="chat-box">
+            
+            <div class="message-area" id="messageArea">
+                <div class="ai-message message">
+                    <h5>AI সহকারী</h5>
+                    <p>
+                        স্বাগতম! আমি আপনার $\text{24/7}$ একাডেমিক সহকারী [cite: 28]। যেকোনো বিষয়ে আপনার প্রশ্ন জিজ্ঞাসা করুন। আমি দ্রুত উত্তর ও ব্যাখ্যা দিতে প্রস্তুত।
+                    </p>
+                </div>
+                
+                <div class="user-message message">
+                    OOP-এর Polymorphism কীভাবে inheritance থেকে আলাদা?
+                </div>
+                
+                <div class="ai-message message">
+                    <h5>AI সহকারী</h5>
+                    <p>
+                        এটি একটি চমৎকার প্রশ্ন! সংক্ষেপে বলা যায়: <br><br>
+                        <strong>Inheritance (উত্তরাধিকার):</strong> এটি মূলত **Code Reusability** নিশ্চিত করে। একটি চাইল্ড ক্লাস প্যারেন্ট ক্লাসের বৈশিষ্ট্য ও পদ্ধতি উত্তরাধিকারসূত্রে পায়। <br><br>
+                        <strong>Polymorphism (বহুরূপতা):</strong> এর অর্থ হলো "বহু রূপ"। এটি একই ইন্টারফেসকে বিভিন্ন ফর্মের জন্য ব্যবহার করার অনুমতি দেয় (যেমন: Method Overloading বা Method Overriding)। এটি Inheritance-এর উপর ভিত্তি করে তৈরি হলেও, এর মূল কাজ হলো **Flexibility** এবং **Generic Code** প্রদান করা। এটি একটি $\text{24/7}$ একাডেমিক অ্যাসিস্ট্যান্টের মাধ্যমে সমাধান করা যেতে পারে [cite: 28]।
+                    </p>
+                </div>
+                
+                </div>
+            
+            <div class="input-area">
+                <textarea id="userInput" placeholder="আপনার প্রশ্ন এখানে লিখুন..."></textarea>
+                <button class="send-btn" onclick="sendMessage()">পাঠান</button>
+            </div>
+            
+        </div>
+    </main>
+    
+    <script>
+        const messageArea = document.getElementById('messageArea');
+        const userInput = document.getElementById('userInput');
+
+        function sendMessage() {
+            const messageText = userInput.value.trim();
+            if (messageText === "") return;
+
+            // ১. ব্যবহারকারীর মেসেজ ডিসপ্লে
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'user-message message';
+            userMsgDiv.textContent = messageText;
+            messageArea.appendChild(userMsgDiv);
+
+            // ২. ইনপুট খালি করা ও স্ক্রল করা
+            userInput.value = '';
+            messageArea.scrollTop = messageArea.scrollHeight; // স্ক্রল টু বটম
+
+            // ৩. ডামি AI রেসপন্স (রিয়েল অ্যাপ্লিকেশনে এখানে API কল হবে)
+            setTimeout(() => {
+                const aiMsgDiv = document.createElement('div');
+                aiMsgDiv.className = 'ai-message message';
+                aiMsgDiv.innerHTML = '<h5>AI সহকারী</h5><p>আপনার প্রশ্নটি পেয়েছি। উত্তর তৈরি করা হচ্ছে...</p>';
+                messageArea.appendChild(aiMsgDiv);
+                messageArea.scrollTop = messageArea.scrollHeight;
+                
+                // ডামি ফাইনাল রেসপন্স
+                setTimeout(() => {
+                    aiMsgDiv.querySelector('p').innerHTML = 
+                        'আপনি যে শব্দটি সম্পর্কে জানতে চেয়েছেন, তার আরও বিস্তারিত ব্যাখ্যা নিম্নরূপ। যদি আরও কোনো সন্দেহ থাকে, তবে জিজ্ঞাসা করতে পারেন!';
+                    messageArea.scrollTop = messageArea.scrollHeight;
+                }, 1500);
+
+            }, 500);
+        }
+
+        // এন্টার চাপলে মেসেজ পাঠানোর লজিক
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

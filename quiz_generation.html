@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কুইজ তৈরি করুন - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* কুইজ জেনারেশন পেজের জন্য অতিরিক্ত CSS */
+        .header {
+            background-color: var(--card-color);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo { font-size: 1.4em; color: var(--primary-color); font-weight: bold; }
+        .nav a { color: var(--text-color); text-decoration: none; margin: 0 15px; padding: 5px 10px; border-radius: 5px; transition: background-color 0.3s; }
+        .nav a.active { background-color: var(--primary-color); color: var(--background-color); }
+        .content-area { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        /* ট্যাব নেভিগেশন */
+        .tab-nav {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .tab-nav button {
+            background: none;
+            border: none;
+            padding: 15px 30px;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: color 0.3s, border-bottom 0.3s;
+        }
+        .tab-nav button.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: bold;
+        }
+        .tab-content { padding-top: 20px; }
+
+        /* সাধারণ ফর্ম এবং ইনপুট স্টাইল */
+        .form-section {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .form-section h3 { color: var(--text-color); margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        
+        /* ড্রপ জোন স্টাইল */
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s;
+            background-color: #282828;
+        }
+        .drop-zone:hover {
+            border-color: var(--primary-color);
+            background-color: #333;
+        }
+        .drop-zone-text { color: #aaa; font-size: 1.1em; margin-bottom: 15px; }
+        .drop-zone-text strong { color: var(--primary-color); }
+
+        .file-info { margin-top: 15px; color: var(--primary-color); font-weight: bold; }
+
+        /* সিলেক্ট এবং ইনপুট স্টাইল */
+        .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+         <img src="doubt_zero.png" alt="Logo" style=" height: 80px; width:auto;  vertical-align: middle;">
+        <nav class="nav">
+            <a href="dashboard.html">ড্যাশবোর্ড</a>
+            <a href="quiz_generation.html" class="active">কুইজ তৈরি</a>
+            <a href="doubt_solving_chat.html">AI সহকারী</a>
+        </nav>
+        
+    <div class="user-profile">
+        স্বাগতম, <strong id="user-name">Loading...</strong>!
+    </div>
+
+    <button id="logout-btn" class="btn primary-btn">লগআউট</button>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="auth.js"></script>
+    </header>
+
+    <main class="content-area">
+        <h1>কুইজ তৈরি করুন</h1>
+        <p style="color: #aaa; margin-bottom: 40px;">আপনার প্রয়োজন অনুযায়ী প্রম্পট বা রিসোর্স থেকে কুইজ জেনারেট করুন!</p>
+
+        <div class="tab-nav">
+            <button id="tabPrompt" class="active">প্রম্পট কুইজ</button>
+            <button id="tabResource">রিসোর্স কুইজ</button>
+        </div>
+
+        <div id="contentPrompt" class="tab-content">
+            <div class="form-section">
+                <h3>বিষয়/প্রম্পট ইনপুট দিন</h3>
+                <form id="promptForm">
+                    <div class="input-group">
+                        <label for="topic">আপনার প্রম্পট লিখুন</label>
+                        <textarea id="topic" name="topic" rows="4" required placeholder='উদাহরণ: "ভারতের স্বাধীনতা আন্দোলনের প্রধান কারণ ও প্রভাব নিয়ে ৫টি মাঝারি MCQ তৈরি করো।"'></textarea>
+                    </div>
+                    
+                    <div class="input-group" style="display: flex; gap: 20px;">
+                        <div style="flex: 1;">
+                            <label for="count">প্রশ্নের সংখ্যা</label>
+                            <select id="count" name="count" required>
+                                <option value="5">৫</option>
+                                <option value="10">১০</option>
+                                <option value="15">১৫</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="difficulty">কঠিনতার স্তর</label>
+                            <select id="difficulty" name="difficulty" required>
+                                <option value="easy">সহজ</option>
+                                <option value="medium" selected>মাঝারি</option>
+                                <option value="hard">কঠিন</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn primary-btn" style="margin-top: 20px;">AI-এর মাধ্যমে কুইজ তৈরি করুন</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="contentResource" class="tab-content" style="display: none;">
+            <div class="form-section">
+                <h3>PDF বা ইমেজ ফাইল আপলোড</h3>
+                <form id="resourceForm">
+                    <input type="file" id="fileUpload" style="display: none;" accept=".pdf, .jpg, .png">
+                    
+                    <div class="drop-zone" id="dropZone">
+                        <p class="drop-zone-text">এখানে **PDF বা ছবি** টেনে এনে রাখুন অথবা **ক্লিক করুন**।</p>
+                        <p style="color: #666; font-size: 0.9em;">(সর্বোচ্চ ফাইল সাইজ: 10MB)</p>
+                    </div>
+                    
+                    <div id="fileStatus" class="file-info" style="display: none;">ফাইল: <span></span> - আপলোড হয়েছে!</div>
+
+                    <button type="submit" class="btn primary-btn" id="createQuizBtn" style="margin-top: 30px; display: none;">আপলোড করা কন্টেন্ট থেকে কুইজ তৈরি করুন</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ট্যাব লজিক
+        const tabPrompt = document.getElementById('tabPrompt');
+        const tabResource = document.getElementById('tabResource');
+        const contentPrompt = document.getElementById('contentPrompt');
+        const contentResource = document.getElementById('contentResource');
+
+        function switchTab(mode) {
+            tabPrompt.classList.remove('active');
+            tabResource.classList.remove('active');
+            contentPrompt.style.display = 'none';
+            contentResource.style.display = 'none';
+
+            if (mode === 'prompt') {
+                tabPrompt.classList.add('active');
+                contentPrompt.style.display = 'block';
+            } else if (mode === 'resource') {
+                tabResource.classList.add('active');
+                contentResource.style.display = 'block';
+            }
+        }
+
+        tabPrompt.addEventListener('click', () => switchTab('prompt'));
+        tabResource.addEventListener('click', () => switchTab('resource'));
+
+        // URL প্যারামিটার থেকে মোড সেট করা (ড্যাশবোর্ড থেকে এলে)
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialMode = urlParams.get('mode') || 'prompt';
+        switchTab(initialMode);
+
+
+        // ফাইল আপলোড লজিক
+        const dropZone = document.getElementById('dropZone');
+        const fileUpload = document.getElementById('fileUpload');
+        const fileStatus = document.getElementById('fileStatus');
+        const createQuizBtn = document.getElementById('createQuizBtn');
+
+        dropZone.addEventListener('click', () => fileUpload.click());
+
+        fileUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileStatus.querySelector('span').textContent = file.name;
+                fileStatus.style.display = 'block';
+                createQuizBtn.style.display = 'block';
+                // এখানে API কল বা ফাইল প্রক্রিয়াকরণের লজিক থাকবে
+            }
+        });
+        
+        // অটো ক্লিক লজিক (ফর্ম সাবমিট)
+        document.getElementById('promptForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            alert("AI-এর মাধ্যমে কুইজ জেনারেট করা হচ্ছে...!");
+            // সফল জেনারেশনের পর, পরীক্ষার পেজে নেভিগেট করা
+            window.location.href = 'exam_interface.html'; 
+        });
+
+        document.getElementById('resourceForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            if (fileUpload.files.length > 0) {
+                alert("আপলোড করা রিসোর্স থেকে কুইজ জেনারেট করা হচ্ছে...!");
+                // সফল জেনারেশনের পর, পরীক্ষার পেজে নেভিগেট করা
+                window.location.href = 'exam_interface.html'; 
+            } else {
+                alert("দয়া করে একটি ফাইল আপলোড করুন।");
+            }
+        });
+
+    </script>
+</body>
+</html>

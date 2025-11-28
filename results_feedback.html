@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফলাফল ও বিশ্লেষণ - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS for Results & Feedback specifically */
+        .header {
+            background-color: var(--card-color);
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo { font-size: 1.4em; color: var(--primary-color); font-weight: bold; }
+        
+        .results-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* স্কোর সারাংশ */
+        .score-summary {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .summary-title {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .final-score {
+            font-size: 4em;
+            font-weight: bold;
+            color: #ffc107; /* হলুদ হাইলাইট */
+            margin-bottom: 5px;
+        }
+        .score-details {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            color: #aaa;
+        }
+        .score-details div {
+            padding: 5px 15px;
+            border-right: 1px solid #444;
+        }
+        .score-details div:last-child {
+            border-right: none;
+        }
+        .score-details .value {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        /* প্রশ্ন বিশ্লেষণ কার্ড */
+        .question-analysis {
+            margin-bottom: 30px;
+            background-color: var(--card-color);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        .q-analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .q-analysis-title {
+            font-size: 1.2em;
+        }
+        .q-analysis-status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        /* স্থিতি রং */
+        .correct {
+            background-color: #4CAF50; /* গ্রীন */
+            color: var(--background-color);
+        }
+        .incorrect {
+            background-color: #ff5757; /* রেড */
+            color: var(--text-color);
+        }
+        
+        .answer-info {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #282828;
+            font-size: 0.95em;
+        }
+
+        .correct-answer-text {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .user-answer-text {
+            color: #ff5757;
+            font-weight: bold;
+        }
+
+        /* AI ব্যাখ্যা সেকশন */
+        .ai-explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #333;
+            border-left: 5px solid #00bfff; /* AI এর জন্য নীল রং */
+            border-radius: 0 8px 8px 0;
+        }
+        .ai-explanation h4 {
+            color: #00bfff;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .ai-explanation p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+        
+        .next-steps {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <img src="doubt_zero.png" alt="Logo" style=" height: 80px; width:auto;  vertical-align: middle;">
+          <div class="user-profile">স্বাগতম, Jillur Rahman</div>
+    </header>
+
+    <main class="results-container">
+        <section class="score-summary">
+            <h2 class="summary-title">অভিনন্দন! আপনার কুইজের ফলাফল</h2>
+            <div class="final-score">৭৫%</div>
+            <p style="color: #ccc;">(১০ এর মধ্যে ৭.৫ স্কোর)</p>
+
+            <div class="score-details">
+                <div>মোট প্রশ্ন: <span class="value">১০</span></div>
+                <div>সঠিক উত্তর: <span class="value">৭</span></div>
+                <div>ভুল উত্তর: <span class="value">৩</span></div>
+                <div>সময় লেগেছে: <span class="value">১৪:২২</span></div>
+            </div>
+        </section>
+
+        <h3 style="border-left: 5px solid var(--primary-color); padding-left: 10px; margin-bottom: 25px;">বিস্তারিত প্রশ্ন বিশ্লেষণ</h3>
+
+        <div class="question-analysis">
+            <div class="q-analysis-header">
+                <h4 class="q-analysis-title">১. কে 'স্বরাজ আমার জন্মগত অধিকার' স্লোগানটি দিয়েছিলেন?</h4>
+                <span class="q-analysis-status correct">সঠিক উত্তর</span>
+            </div>
+            
+            <div class="answer-info">
+                <p>আপনার উত্তর: <span class="correct-answer-text">বাল গঙ্গাধর তিলক</span></p>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4>AI ব্যাখ্যা</h4>
+                <p>
+                    আপনার উত্তর সঠিক। লোকমান্য বাল গঙ্গাধর তিলক ১৯১৬ সালে মারাঠিতে এই বিখ্যাত স্লোগানটি দেন। এটি ভারতে স্বাধীনতা আন্দোলনের অন্যতম প্রেরণামূলক স্লোগান ছিল, যা গণজাগরণকে ত্বরান্বিত করেছিল।
+                </p>
+            </div>
+        </div>
+
+        <div class="question-analysis">
+            <div class="q-analysis-header">
+                <h4 class="q-analysis-title">২. কোন গ্যাসকে 'হাস্য গ্যাস' (Laughing Gas) বলা হয়?</h4>
+                <span class="q-analysis-status incorrect">ভুল উত্তর</span>
+            </div>
+            
+            <div class="answer-info">
+                <p>আপনার উত্তর: <span class="user-answer-text">কার্বন ডাই-অক্সাইড</span></p>
+                <p>সঠিক উত্তর: <span class="correct-answer-text">নাইট্রাস অক্সাইড ($\text{N}_2\text{O}$)</span></p>
+            </div>
+            
+            <div class="ai-explanation">
+                <h4>AI ব্যাখ্যা (ভুল ধারণার বিশ্লেষণ)</h4>
+                <p>
+                    আপনি ভুল করে কার্বন ডাই-অক্সাইড ($\text{CO}_2$) নির্বাচন করেছেন, যা একটি বর্ণহীন, গন্ধহীন গ্যাস এবং এটি পানীয়কে কার্বনেটেড করতে ব্যবহৃত হয়। অন্যদিকে, **নাইট্রাস অক্সাইড ($\text{N}_2\text{O}$)** কে 'হাস্য গ্যাস' বলা হয়। এটি মূলত অস্ত্রোপচার বা দাঁতের চিকিৎসায় চেতনানাশক ও ব্যথানাশক হিসেবে ব্যবহৃত হয়। এটি কেন্দ্রীয় স্নায়ুতন্ত্রকে প্রভাবিত করে যা ইউফোরিয়া (আনন্দ) বা হাসির অনুভূতি সৃষ্টি করে, তাই এর এমন নামকরণ।
+                </p>
+            </div>
+        </div>
+
+        <section class="next-steps">
+            <button onclick="location.href='doubt_solving_chat.html'" class="btn primary-btn" style="padding: 15px 30px; margin-right: 20px;">
+                এই বিষয়ে AI সহকারীর সাথে চ্যাট করুন
+            </button>
+            <button onclick="location.href='dashboard.html'" class="btn secondary-btn" style="padding: 15px 30px;">
+                ড্যাশবোর্ডে ফিরে যান
+            </button>
+        </section>
+
+    </main>
+    
+    <script>
+        // এখানে কোনো জটিল জাভাস্ক্রিপ্ট নেই, কেবল নেভিগেশন লজিক
+    </script>
+</body>
+</html>

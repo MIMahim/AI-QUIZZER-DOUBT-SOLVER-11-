@@ -1,0 +1,239 @@
+ .hero-image {
+            flex-shrink: 0;
+            width: 45%;
+            background: #333;
+            border-radius: 15px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পারফরম্যান্স ট্রেন্ড ড্যাশবোর্ড</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        /* Custom Tailwind Configuration for Dark Theme */
+        :root {
+            --bg-color: #1f2937; /* Dark Slate Blue */
+            --card-bg: #374151; /* Medium Slate Blue */
+            --text-color: #f3f4f6; /* Light Gray */
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .action-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+        }
+        /* Style for the button */
+        .btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            cursor: pointer;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+        .secondary-btn {
+            background-color: #4b5563; /* Gray-600 */
+            color: var(--text-color);
+        }
+        .secondary-btn:hover {
+            background-color: #6b7280; /* Gray-500 */
+        }
+    </style>
+</head>
+<body>
+
+    <!--
+        এই অংশটি আপনার ড্যাশবোর্ডের মূল গ্রাফ কার্ড।
+        Original HTML section is replaced with a Chart.js implementation.
+    -->
+    <div class="action-card" style="margin-top: 20px;">
+        <!-- Card Title -->
+        <h3 class="text-xl font-bold mb-4">স্কোর ট্রেন্ড (গত ৭ দিন)</h3>
+
+        <!-- Chart Container -->
+        <div style="height: 250px;">
+            <canvas id="performanceChart"></canvas>
+        </div>
+
+        <!-- Button -->
+        <button onclick="location.href='history.html'" class="btn secondary-btn" style="margin-top: 20px;">
+            বিস্তারিত বিশ্লেষণ দেখুন
+        </button>
+    </div>
+
+    <script>
+        // Use a random color function for the data points if needed, but here we use specific colors based on the image.
+        const pointColors = [
+            '#00FF00', // Green point (Initial)
+            '#EF4444', // Red point
+            '#F59E0B', // Yellow point
+            '#00FF00', // Green point
+            '#EF4444', // Red point
+            '#F59E0B', // Yellow point
+            '#EF4444', // Red point
+            '#F59E0B', // Yellow point (Contest 8)
+        ];
+
+        // Sample data points approximating the user's graph (Contest 1 to Contest 8)
+        const contestScores = [
+            { label: 'Initial', score: 0, color: 'rgb(52, 211, 153)' }, // Greenish
+            { label: 'Contest 1', score: 35, color: 'rgb(52, 211, 153)' }, // Greenish
+            { label: 'Contest 2', score: 75, color: 'rgb(239, 68, 68)' }, // Red
+            { label: 'Contest 3', score: 50, color: 'rgb(245, 158, 11)' }, // Yellow
+            { label: 'Contest 4', score: 90, color: 'rgb(245, 158, 11)' }, // Yellow
+            { label: 'Contest 5', score: 60, color: 'rgb(99, 102, 241)' }, // Blue/Purple
+            { label: 'Contest 6', score: 100, color: 'rgb(245, 158, 11)' }, // Yellow
+            { label: 'Contest 7', score: 85, color: 'rgb(239, 68, 68)' }, // Red
+            { label: 'Contest 8', score: 98, color: 'rgb(245, 158, 11)' }, // Yellow
+        ];
+        
+        // Custom plugin to draw the horizontal lines (0 and 100)
+        const horizontalLinePlugin = {
+            id: 'customHorizontalLines',
+            beforeDraw: (chart) => {
+                const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+                ctx.save();
+
+                // Function to draw a line
+                const drawLine = (value, color) => {
+                    // Check if value is within chart range
+                    if (y.min < value && y.max > value) {
+                        const yPos = y.getPixelForValue(value);
+                        
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 2;
+                        
+                        // Dashed line for goal (100)
+                        if (value === 100) {
+                            ctx.setLineDash([5, 5]); // Dashed line
+                            ctx.strokeStyle = 'rgb(245, 158, 11)'; // Orange/Yellow
+                        } else {
+                            ctx.setLineDash([]); // Solid line for 0
+                            ctx.strokeStyle = 'rgb(52, 211, 153)'; // Greenish
+                        }
+
+                        ctx.beginPath();
+                        ctx.moveTo(left, yPos);
+                        ctx.lineTo(right, yPos);
+                        ctx.stroke();
+                    }
+                };
+
+                // Draw lines at Y=0 and Y=100
+                drawLine(0, 'rgb(52, 211, 153)');
+                drawLine(100, 'rgb(245, 158, 11)');
+
+                ctx.restore();
+            }
+        };
+
+        function initializeChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            const data = {
+                labels: contestScores.map(d => d.label),
+                datasets: [{
+                    label: 'স্কোর',
+                    data: contestScores.map(d => d.score),
+                    borderColor: 'rgb(129, 140, 248)', // Light Purple/Blue line
+                    backgroundColor: 'rgba(129, 140, 248, 0.2)',
+                    tension: 0.4, // Smooth curve
+                    fill: false,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: contestScores.map(d => d.color),
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    borderWidth: 3,
+                }]
+            };
+
+            const config = {
+                type: 'line',
+                data: data,
+                plugins: [horizontalLinePlugin], // Add the custom plugin
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            // X-axis configuration
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)', // Light grid lines
+                                borderColor: 'rgba(255, 255, 255, 0.2)',
+                            },
+                            ticks: {
+                                color: 'var(--text-color)',
+                            },
+                        },
+                        y: {
+                            // Y-axis configuration
+                            beginAtZero: false,
+                            min: -25,
+                            max: 125,
+                            ticks: {
+                                stepSize: 25,
+                                color: 'var(--text-color)',
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)', // Light grid lines
+                                borderColor: 'rgba(255, 255, 255, 0.2)',
+                            },
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false, // Hide legend
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(55, 65, 81, 0.9)', // Darker background for tooltip
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgb(129, 140, 248)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` স্কোর: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        }
+
+        // Initialize chart once the window is loaded
+        window.onload = initializeChart;
+    </script>
+
+</body>
+</html>

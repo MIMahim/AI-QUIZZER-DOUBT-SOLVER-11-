@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>হোমপেজ - AI কুইজার ও সন্দেহ সমাধান সিস্টেম</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* হোমপেজের জন্য অতিরিক্ত CSS */
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 50px;
+            text-align: left;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5em;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-text h1 span {
+            color: var(--primary-color);
+        }
+
+        .hero-text p {
+            font-size: 1.2em;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+       
+        
+        .main-features {
+            background-color: #222;
+            padding: 60px 40px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .feature-card {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: left;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .feature-card h4 {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: #bbb;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 60px 40px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+       <img src="doubt_zero.png" alt="Logo" style=" height: 80px; width:auto;  vertical-align: middle;">
+        <nav class="nav">
+            <a href="index.html" class="active" >হোম</a>
+            <a href="#features">ফিচারসমূহ</a>
+            <a href="login.html" class="btn primary-btn" style="padding: 8px 20px; color: #000;">প্রবেশ করুন</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-text">
+                <h1>AI এর শক্তিতে আপনার শিক্ষাকে করুন <span>ব্যক্তিগত ও ইন্টারেক্টিভ।</span></h1>
+                <p>
+                    জেমিনি এবং চ্যাটজিপিটি ব্যবহার করে তৈরি একটি কাস্টমাইজড কুইজ ও সন্দেহ সমাধানের প্ল্যাটফর্ম। [cite: 9]
+                </p>
+                <a href="registration.html" class="btn primary-btn" style="padding: 15px 30px; font-size: 1.1em;">
+                    আজই শুরু করুন
+                </a>
+                <a href="login.html" style="color: var(--primary-color); margin-left: 20px; text-decoration: none;">
+                    ইতিমধ্যেই অ্যাকাউন্ট আছে?
+                </a>
+            </div>
+            <div class="hero-image">
+                <img src="main_hero_img.png" alt="Logo" style=" height: 400px; width:400px;  vertical-align: middle;">
+            </div>
+        </section>
+
+        <section class="main-features" id="features">
+            <h2 style="text-align: center; color: var(--text-color); margin-bottom: 40px;">আমাদের মূল ফিচার ও সুবিধা</h2>
+            <div class="features-grid">
+                
+                <div class="feature-card">
+                    <h4>রিসোর্স-ভিত্তিক কুইজ জেনারেশন</h4>
+                    <p>আপনার আপলোড করা PDF, ইমেজ বা নোট থেকে স্বয়ংক্রিয়ভাবে মাল্টিপল-চয়েস প্রশ্ন (MCQ) তৈরি করুন। [cite: 22]</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>AI সন্দেহ সমাধান (24/7)</h4>
+                    <p>একটি ডেডিকেটেড AI চ্যাট ফিচার যা কুইজের বাইরেও আপনার যেকোনো একাডেমিক প্রশ্নের উত্তর দেবে। [cite: 27, 28]</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>পার্সোনালাইজড ফিডব্যাক</h4>
+                    <p>উত্তর সঠিক হোক বা ভুল, প্রতিটি প্রশ্নের জন্য পাবেন AI-জেনারেটেড বিস্তারিত ব্যাখ্যা ও ধারণা বিশ্লেষণ। [cite: 16, 26]</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <h2 style="color: var(--text-color); margin-bottom: 20px;">শেখার প্রক্রিয়া শুরু করতে প্রস্তুত?</h2>
+            <p style="color: #aaa; margin-bottom: 40px;">ঐতিহ্যবাহী সীমাবদ্ধতা দূর করে ইন্টারেক্টিভ শিক্ষা গ্রহণ করুন। [cite: 13]</p>
+             <a href="registration.html" class="btn primary-btn" style="padding: 18px 40px; font-size: 1.2em;">
+                এখনই বিনামূল্যে রেজিস্টার করুন!
+            </a>
+        </section>
+
+    </main>
+
+    <footer style="background-color: var(--secondary-color); text-align: center; padding: 20px; font-size: 0.8em; color: #777;">
+        &copy; 2025 AI কুইজার ও সন্দেহ সমাধান সিস্টেম। 
+    </footer>
+</body>
+</html>
